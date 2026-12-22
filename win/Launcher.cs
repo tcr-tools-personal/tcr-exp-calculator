@@ -8,7 +8,7 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("TCR 指揮官經驗計算機")]
 [assembly: AssemblyVersion("1.0.0.0")]
 
-// 把內嵌的 index.html 解到使用者資料夾，再用 Edge 的應用程式視窗開啟（沒有網址列）。
+// 把內嵌的兩個網頁解到使用者資料夾，再用 Edge 的應用程式視窗開啟（沒有網址列）。
 // 路徑固定，瀏覽器才能記住上次輸入的內容。
 static class Launcher
 {
@@ -19,10 +19,11 @@ static class Launcher
         {
             string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TCR-Exp-Calculator");
             Directory.CreateDirectory(dir);
+            foreach (string name in new[] { "index.html", "transfer.html" })
+                using (Stream src = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
+                using (FileStream dst = File.Create(Path.Combine(dir, name)))
+                    src.CopyTo(dst);
             string page = Path.Combine(dir, "index.html");
-            using (Stream src = Assembly.GetExecutingAssembly().GetManifestResourceStream("index.html"))
-            using (FileStream dst = File.Create(page))
-                src.CopyTo(dst);
 
             string edge = FindEdge();
             if (edge != null)

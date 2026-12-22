@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>經驗轉移計算機</title>
+<meta name="claude:search" content="TCR 單位經驗轉移計算機。選擇轉移與接受單位的經驗倍率並輸入等級，同時顯示 70% 與 100% 轉換後的等級，下方附各兵種升級經驗表。橄欖綠軍事風格。Unit XP transfer calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Saira+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f5ee,#12160d);--card:light-dark(#fff,#1c2214);--ink:light-dark(#1b2012,#eef0e2);
+--dim:light-dark(#5a614c,#a9b196);--line:light-dark(#d3d6c4,#38422a);--olive:light-dark(#3a4a25,#28341a);--gain:light-dark(#3a4a25,#8fb356);--hot:#ff7426;
+--num:"Saira Condensed","Noto Sans TC","Microsoft JhengHei",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,44px) max(16px,calc((100vw - 1240px)/2),4vw)}
+header{background:var(--olive);color:#f6f5e6}
+h1{margin:0;font-size:clamp(30px,4.4vw,44px);font-weight:900;line-height:1.1}
+h2{margin:0 0 12px;font-size:20px;font-weight:900}
+p{margin:0}.made{margin-top:8px;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 24px}nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:4px;color:#f6f5e6;font-weight:700;text-decoration:none;background:#ffffff1f}nav a:hover{background:#ffffff38}nav a[aria-current]{background:#f6f5e6;color:#1b2012}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:20px;margin-top:26px;align-items:center}
+.arrow{width:40px;fill:var(--hot)}
+.in{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px}
+label{font-size:14px;font-weight:500}
+select,input{display:block;width:100%;height:54px;margin-top:4px;padding:0 12px;border:0;border-radius:4px;background:#f6f5e6;color:#1b2012;font:700 17px "Noto Sans TC","Microsoft JhengHei",sans-serif;color-scheme:light}
+input{font:700 26px var(--num)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.sum{margin-top:10px;font-size:14px}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px}
+.card h2{margin:0}
+.lv{font:700 clamp(64px,11vw,112px)/1 var(--num);margin:6px 0 10px;white-space:nowrap}.lv small{font-size:.38em;color:var(--dim)}
+.bar{height:10px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hot)}
+dl{display:grid;gap:4px;margin:14px 0 0}dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}dt{color:var(--dim);font-size:15px}dd{margin:0;font:600 20px var(--num);font-variant-numeric:tabular-nums}
+ul{margin:0;padding-left:1.3em;max-width:72ch}
+.scroll{overflow-x:auto}table{width:100%;min-width:860px;border-collapse:collapse}th{padding:8px 10px;font-size:15px;text-align:left;border-bottom:3px solid var(--gain);white-space:nowrap}td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.n{text-align:right}td.n{font:600 21px var(--num);font-variant-numeric:tabular-nums}.k{font:700 28px/1 var(--num)}
+.u{display:inline-block;margin:2px 14px 2px 0;font-weight:700;white-space:nowrap}.u i{font-style:normal;font-weight:500;font-size:13px;padding:2px 7px;margin-right:6px;border-radius:3px;color:#1b2012}
+.步兵{background:#e3cf8c}.裝甲{background:#ffb184}.飛行{background:#a9d3e0}.特殊{background:#c9dc9c}
+.b{width:130px;font-size:15px}.b div{height:8px;background:var(--hot);margin-top:3px}
+.note{color:var(--dim);font-size:15px;margin-bottom:12px}
+@media(max-width:720px){.pair{grid-template-columns:minmax(0,1fr);gap:16px}.arrow{transform:rotate(90deg);justify-self:center;width:32px}.card{padding:14px}.res{gap:10px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <nav aria-label="計算機分頁"><a href="index.html">指揮官經驗</a><a href="transfer.html" aria-current="page">經驗轉移與兵種表</a></nav>
+  <h1>經驗轉移計算機</h1>
+  <p class="made">製作日期：<time datetime="2026-12-22">2026 年 12 月 22 日</time>。遊戲之後若改版，結果可能不準。</p>
+  <div class="pair">
+    <section><h2>轉移經驗單位</h2><div class="in"><label>經驗倍率<select id="k1"></select></label><label>等級<input id="l1" inputmode="numeric" autocomplete="off"></label></div><p class="sum" id="s1"></p></section>
+    <svg class="arrow" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 15h20V5l16 15-16 15V25H2z"/></svg>
+    <section><h2>接受經驗單位</h2><div class="in"><label>經驗倍率<select id="k2"></select></label><label>等級<input id="l2" inputmode="numeric" autocomplete="off"></label></div><p class="sum" id="s2"></p></section>
+  </div>
+</header>
+<main>
+  <div class="band"><div class="res" id="res" aria-live="polite"></div></div>
+  <section class="band" style="padding-top:0"><h2>兵種升級經驗表</h2><p class="note">單隻從 1 級起累計的經驗。經驗倍率越大，升級越慢；所需倍數以倍率 3 的兵種為 1 倍。</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="兵種升級經驗表"><table><thead><tr><th>經驗倍率</th><th>兵種</th><th>所需倍數</th><th class="n">練到 30 級</th><th class="n">練到 45 級</th><th class="n">練到 60 級</th><th class="n">練到 100 級</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+  <section class="band" style="padding-top:0"><h2>計算方式</h2><ul>
+    <li>單位從 1 級練到 L 級的累積經驗 = 倍率 × (L − 1) × L × (2L − 1) ÷ 6。</li>
+    <li>轉移的經驗會加在接受單位原有的經驗上，再換算成等級，最高算到 100 級。</li>
+    <li>兩個單位都以剛升到該等級計算，不含該級已累積的進度。</li>
+    <li>經驗倍率是玩家整理的資料，並非官方數值。</li>
+  </ul></section>
+</main>
+<script>
+{
+const MAX=100,KEY='tc-transfer-v1',$=i=>document.getElementById(i);
+const U=[[3,'步兵 戰猿,步兵 魅影'],[3.5,'步兵 狙擊者'],[4,'步兵 GTA火箭兵,特殊 救護兵'],[5,'步兵 雙管巴爾幹'],[6,'步兵 巨人,特殊 雷達小隊'],[7,'特殊 日蝕'],[8,'裝甲 輕型摩托車,特殊 支援者'],[9,'步兵 鈦拉諾,裝甲 自走砲,裝甲 突岩'],[10,'裝甲 公爵'],[11,'飛行 獵戶座,飛行 執法者,飛行 蛇夫座,飛行 火之鷹']].map(([k,u])=>[k,u.split(',').map(x=>x.split(' '))]);
+const fmt=n=>n.toLocaleString('zh-TW',{maximumFractionDigits:1});
+const total=(k,l)=>k*(l-1)*l*(2*l-1)/6;
+const level=v=>{const n=Number(String(v).trim());return Number.isFinite(n)?Math.max(1,Math.min(MAX,Math.floor(n))):1};
+function transfer(k1,l1,k2,l2,pct){
+  const gain=total(k1,l1)*pct/100,sum=total(k2,l2)+gain;
+  let l=l2;while(l<MAX&&total(k2,l+1)<=sum+1e-6)l++; // 1e-6 避免小數誤差
+  const step=k2*l*l,into=Math.max(0,sum-total(k2,l));
+  return{gain,l,into,step,left:Math.max(0,step-into)};
+}
+const F=['k1','l1','k2','l2'];
+let S={k1:'3',l1:'60',k2:'3',l2:'1'};
+function draw(){
+  const k1=+S.k1,k2=+S.k2,l1=level(S.l1),l2=level(S.l2);
+  $('s1').textContent=`累積經驗 ${fmt(total(k1,l1))}`;$('s2').textContent=`原有經驗 ${fmt(total(k2,l2))}`;
+  $('res').innerHTML=[70,100].map(p=>{const r=transfer(k1,l1,k2,l2,p),max=r.l===MAX;
+    return `<section class="card"><h2>${p}% 轉換</h2><div class="lv"><small>${l2} → </small>${r.l}</div><div class="bar"><i style="width:${max?100:r.into/r.step*100}%"></i></div><dl><div><dt>轉移經驗</dt><dd>${fmt(r.gain)}</dd></div><div><dt>${max?'超出 100 級':'距離下一級'}</dt><dd>${fmt(max?r.into:r.left)}</dd></div></dl></section>`}).join('');
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+}
+for(const k of['k1','k2'])$(k).innerHTML=U.map(([v,n])=>`<option value="${v}">${v}（${n.map(x=>x[1]).join('、')}）</option>`).join('');
+for(const f of F)$(f).addEventListener('input',e=>{S[f]=e.target.value;draw()});
+for(const f of['l1','l2'])$(f).addEventListener('change',e=>{S[f]=e.target.value=String(level(S[f]));draw()});
+$('tb').innerHTML=U.map(([k,u])=>`<tr><td class="k">${k}</td><td>${u.map(([a,b])=>`<span class="u"><i class="${a}">${a}</i>${b}</span>`).join('')}</td><td class="b">${(k/3).toFixed(2)} 倍<div style="width:${k/11*100}%"></div></td>${[30,45,60,100].map(l=>`<td class="n">${fmt(total(k,l))}</td>`).join('')}</tr>`).join('');
+const start=d=>{let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(s&&F.every(f=>typeof s[f]==='string')&&[s.k1,s.k2].every(k=>U.some(u=>String(u[0])===k)))S=s;
+  for(const f of F)$(f).value=S[f];draw()};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>指揮官經驗計算機</title>
-<meta name="claude:search" content="Tactical Commanders 指揮官經驗計算機。輸入指揮官等級或目前兵科累積經驗、可低於幾級仍有經驗，以及每批單位的數量與等級，即時算出累積經驗與指揮官等級。橄欖綠軍事風格，附 1 到 112 級等級尺與累積經驗表。Commander XP and level calculator.">
+<meta name="claude:search" content="Tactical Commanders 指揮官經驗計算機。輸入指揮官等級或目前兵科累積經驗、可低於幾級仍有經驗，以及每批單位的數量與等級，即時算出累積經驗與指揮官等級。橄欖綠軍事風格，附 1 到 112 級等級尺與累積經驗表，另有經驗轉移與兵種表分頁。Commander XP and level calculator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Saira+Condensed:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -20,6 +20,7 @@ header{background:var(--olive);color:#f6f5e6}
 h1{margin:0;font-size:clamp(30px,4.4vw,44px);font-weight:900;line-height:1.1}
 h2{margin:0;font-size:24px;font-weight:900}
 p{margin:0}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 24px}nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:4px;color:#f6f5e6;font-weight:700;text-decoration:none;background:#ffffff1f}nav a:hover{background:#ffffff38}nav a[aria-current]{background:#f6f5e6;color:#1b2012}
 .head{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;justify-content:space-between}
 .made{margin-top:8px;font-size:14px}
 .dl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.dl[hidden]{display:none}.dl a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #f6f5e6;border-radius:4px;font-weight:700;font-size:15px;text-decoration:none}.dl a:hover{background:#f6f5e6;color:#1b2012}.dl p{font-size:14px;max-width:19em}
@@ -72,6 +73,7 @@ footer{color:var(--dim);font-size:14px;padding-top:0!important}a{color:inherit}
 </head>
 <body>
 <header class="band">
+  <nav aria-label="計算機分頁"><a href="index.html" aria-current="page">指揮官經驗</a><a href="transfer.html">經驗轉移與兵種表</a></nav>
   <div class="head"><div><h1>指揮官經驗計算機</h1><p class="made">製作日期：<time datetime="2026-12-22">2026 年 12 月 22 日</time>。遊戲之後若改版，結果可能不準。</p></div>
     <div class="dl" id="dl"><a href="https://github.com/tcr-tools-personal/tcr-exp-calculator/raw/main/TCR-Exp-Calculator.exe">下載 Windows 版</a><p>免安裝。首次執行若出現 SmartScreen 警告，點「其他資訊」→「仍要執行」。</p></div></div>
   <div class="top">
