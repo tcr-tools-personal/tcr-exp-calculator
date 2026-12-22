@@ -35,17 +35,17 @@ input{font:700 20px var(--num)}
 .bar{height:5px;margin-top:4px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hot)}
 dl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;margin:6px 0 0}dl div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}dt{color:var(--dim);font-size:13px}dd{margin:0;font:600 15px var(--num);font-variant-numeric:tabular-nums}
 ul{margin:0;padding-left:1.3em;max-width:72ch}
-.scroll{overflow-x:auto}table{width:100%;min-width:860px;border-collapse:collapse}th{padding:8px 10px;font-size:13px;text-align:left;border-bottom:3px solid var(--gain);white-space:nowrap}td{padding:6px 10px;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}table{width:auto;min-width:860px;border-collapse:collapse}th{padding:8px 10px;font-size:13px;text-align:left;border-bottom:3px solid var(--gain);white-space:nowrap}td{padding:6px 10px;border-bottom:1px solid var(--line)}
 .n{text-align:right}td.n{font:600 16px var(--num);font-variant-numeric:tabular-nums}.k{font:700 20px/1 var(--num)}
 .u{display:inline-block;margin:2px 12px 2px 0;font-weight:700;font-size:14px;white-space:nowrap}.u i{font-style:normal;font-weight:500;font-size:12px;padding:1px 6px;margin-right:5px;border-radius:3px;color:#1b2012}
 .步兵{background:#e3cf8c}.裝甲{background:#ffb184}.飛行{background:#a9d3e0}.特殊{background:#c9dc9c}
 .b{width:90px;font-size:13px}.b div{height:6px;background:var(--hot);margin-top:3px}
-.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-bottom:8px}.hd h2{margin:0}.hd a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--gain);border-radius:4px;color:inherit;font-size:14px;font-weight:700;text-decoration:none}.hd a:hover{background:var(--card)}
-.note{color:var(--dim);font-size:14px;margin-bottom:12px}
+.hd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;margin-bottom:8px}.hd h2{margin:0}.hd a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--gain);border-radius:4px;color:inherit;font-size:14px;font-weight:700;text-decoration:none}.hd a:hover{background:var(--card)}
+.note{max-width:1000px;color:var(--dim);font-size:14px;margin-bottom:12px}
 .q{min-width:0;font-variant-numeric:tabular-nums}.q th{border-bottom:1px solid var(--line)}.q thead th{border-bottom:3px solid var(--gain)}.q th b{font:700 18px/1.2 var(--num)}.q td,.q .c{padding:6px 2px;text-align:center}.q td{font:600 17px var(--num)}.q th small{margin-left:8px;font-weight:400;font-size:12px;color:var(--dim);white-space:normal}.q .c{width:66px}.q td small{font-size:14px}.q .ph{display:none}
 @media(max-width:720px){.pair{grid-template-columns:minmax(0,1fr);gap:16px}.arrow{transform:rotate(90deg);justify-self:center;width:32px}.card{padding:8px 10px}.top{flex-wrap:nowrap;gap:0 6px}.card h2{font-size:13px;white-space:nowrap}.lv{font-size:25px}.res{gap:10px}
 /* 手機：每個倍率排成一塊，不用左右滑 */
-table{min-width:0}.units,.units tbody{display:block}.units thead{display:none}
+table{min-width:0}.hd{justify-content:space-between}.q{width:100%}.units,.units tbody{display:block}.units thead{display:none}
 .units tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
 .q .c{width:auto}.q th small,.q .pc{display:none}.q .ph{display:inline}.q th{padding:6px 4px}.q th b{font-size:15px}.q td{font-size:15px;line-height:1.15}.q td small{display:block;font-size:12px}
 .units td{padding:0;border:0}.k{grid-column:span 2}.k::before{content:"倍率 ";font:500 13px "Noto Sans TC",sans-serif;color:var(--dim)}
