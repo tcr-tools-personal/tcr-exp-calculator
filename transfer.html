@@ -69,7 +69,7 @@ ul{margin:0;padding-left:1.3em;max-width:72ch}
 <script>
 {
 const MAX=100,KEY='tc-transfer-v1',$=i=>document.getElementById(i);
-const U=[[3,'步兵 戰猿,步兵 魅影'],[3.5,'步兵 狙擊者'],[4,'步兵 GTA火箭兵,步兵 利亞,特殊 救護兵,特殊 修理者'],[5,'步兵 雙管巴爾幹'],[6,'步兵 巨人,特殊 雷達小隊,特殊 地雷'],[7,'特殊 日蝕'],[8,'裝甲 輕型摩托車,特殊 支援者'],[9,'步兵 鈦拉諾,裝甲 自走砲,裝甲 突岩,特殊 空雷'],[10,'裝甲 公爵,飛行 轟炸機,飛行 艾洛比'],[11,'飛行 獵戶座,飛行 執法者,飛行 蛇夫座,飛行 火之鷹']].map(([k,u])=>[k,u.split(',').map(x=>x.split(' '))]);
+const U=[[3,'步兵 戰猿,步兵 魅影'],[3.5,'步兵 狙擊者'],[4,'步兵 GTA火箭兵,步兵 哥利亞,特殊 救護兵,特殊 修理者'],[5,'步兵 雙管巴爾幹,步兵 刀峰,步兵 榴彈兵'],[6,'步兵 巨人,特殊 雷達小隊,特殊 地雷'],[7,'步兵 巴茲,特殊 日蝕'],[8,'裝甲 輕型摩托車,特殊 支援者'],[9,'步兵 鈦拉諾,步兵 鯊魚,裝甲 自走砲,裝甲 突岩,特殊 空雷'],[10,'裝甲 公爵,飛行 轟炸機,飛行 艾洛比'],[11,'飛行 獵戶座,飛行 執法者,飛行 蛇夫座,飛行 火之鷹']].map(([k,u])=>[k,u.split(',').map(x=>x.split(' '))]);
 const fmt=n=>n.toLocaleString('zh-TW',{maximumFractionDigits:1});
 const total=(k,l)=>k*(l-1)*l*(2*l-1)/6;
 const level=v=>{const n=Number(String(v).trim());return Number.isFinite(n)?Math.max(1,Math.min(MAX,Math.floor(n))):1};
