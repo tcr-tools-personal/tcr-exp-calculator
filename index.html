@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>指揮官經驗計算機</title>
+<meta name="claude:search" content="Tactical Commanders 指揮官經驗計算機。輸入指揮官等級或目前兵科累積經驗、可低於幾級仍有經驗，以及每批單位的數量與等級，即時算出累積經驗與指揮官等級。橄欖綠軍事風格，附 1 到 112 級等級尺與累積經驗表。Commander XP and level calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Saira+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f5ee,#12160d);--card:light-dark(#fff,#1c2214);--ink:light-dark(#1b2012,#eef0e2);
+--dim:light-dark(#5a614c,#a9b196);--line:light-dark(#d3d6c4,#38422a);--field:light-dark(#f5f5ee,#12160d);
+--olive:light-dark(#3a4a25,#28341a);--gain:light-dark(#5d7a34,#8fb356);--hot:#ff7426;--warn:light-dark(#a83a00,#ffa269);
+--num:"Saira Condensed","Noto Sans TC","Microsoft JhengHei",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(16px,calc((100vw - 1240px)/2),4vw)}
+header{background:var(--olive);color:#f6f5e6}
+h1{margin:0;font-size:clamp(30px,4.4vw,44px);font-weight:900;line-height:1.1}
+h2{margin:0;font-size:24px;font-weight:900}
+p{margin:0}
+.head{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;justify-content:space-between}
+.dl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.dl[hidden]{display:none}.dl a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #f6f5e6;border-radius:4px;font-weight:700;font-size:15px;text-decoration:none}.dl a:hover{background:#f6f5e6;color:#1b2012}.dl p{font-size:14px;max-width:19em}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 48px;margin-top:22px;align-items:end}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}.hint{margin-top:6px;font-size:14px}
+label{display:block;font-size:14px;font-weight:500}
+input{width:100%;height:46px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink);font:600 20px var(--num);font-variant-numeric:tabular-nums}
+header input{height:54px;border-color:transparent;background:#f6f5e6;color:#1b2012;font-size:26px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;margin-top:4px}
+.step input{margin:0;border-radius:0;text-align:center;padding:0}
+.step button{height:54px;padding:0;border:0;background:var(--hot);color:#1b2012;font-size:24px;border-radius:4px 0 0 4px}
+.step button:last-child{border-radius:0 4px 4px 0}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:700 15px "Noto Sans TC","Microsoft JhengHei",sans-serif;cursor:pointer}
+button:hover{border-color:currentColor}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.res{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end}
+.lv{font:700 clamp(64px,9vw,104px)/.85 var(--num);white-space:nowrap}
+.lv small{font-size:.45em;opacity:.75}
+.facts{flex:1 1 200px;font-size:15px}.facts b{font:700 20px var(--num)}
+.rule{margin-top:26px;font-size:15px}
+.ruler{position:relative;height:104px;margin-top:4px}
+.ruler div{position:absolute}
+.bar{top:42px;height:26px}
+.no{background:repeating-linear-gradient(135deg,#ffffff38 0 3px,transparent 3px 9px)}
+.can{background:#a9c86d}.tolz{background:var(--hot)}
+.pin{width:2px;top:26px;height:42px;background:#f6f5e6}
+.pin span{position:absolute;bottom:100%;white-space:nowrap;font-weight:700;font-size:14px;line-height:22px;transform:translateX(-50%)}
+.tick{top:72px;font:600 15px var(--num);transform:translateX(-50%);opacity:.8}
+.bar-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.bar-h h2{margin-right:auto}
+.row{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px}
+.in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:12px;align-items:end}
+.track{position:relative;height:12px;margin:16px 0 12px;background:var(--line);border-radius:2px;overflow:hidden}
+.track i{position:absolute;inset-block:0}
+.track .w{background:repeating-linear-gradient(135deg,var(--dim) 0 2px,transparent 2px 6px)}.track .g{background:var(--gain)}
+dl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0}
+dt{font-size:14px;color:var(--dim)}dd{margin:0;font:700 22px/1.2 var(--num);font-variant-numeric:tabular-nums}
+.msg{margin-top:10px;font-size:15px;color:var(--warn);font-weight:500}.msg:empty{display:none}
+.note{color:var(--dim);font-size:15px;margin:6px 0 16px;max-width:70ch}
+#exp{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:4px;list-style:none;margin:0;padding:0}
+#exp li{display:flex;justify-content:space-between;padding:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:3px;font:600 18px var(--num);font-variant-numeric:tabular-nums}
+#exp li span{color:var(--dim)}
+#exp .now{background:var(--hot);border-color:var(--hot);color:#1b2012}#exp .now span{color:inherit}
+#exp .past{background:transparent}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin:16px 0 0}.how dt{font-size:17px;font-weight:700;color:var(--ink)}.how dd{font:inherit;margin-top:4px;max-width:60ch}
+.memo{grid-column:1/-1;order:1;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:6px}.how .memo dd{max-width:none}.memo ul{margin:8px 0 0;padding-left:1.3em}mark{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:3px;background:var(--hot);color:#1b2012;font-size:14px}
+footer{color:var(--dim);font-size:14px;padding-top:0!important}a{color:inherit}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.how{grid-template-columns:minmax(0,1fr)!important}.set{grid-template-columns:repeat(2,minmax(0,1fr))}.set>:first-child{grid-column:1/-1}.in{grid-template-columns:repeat(6,minmax(0,1fr))}.in label{grid-column:span 2}.in label:nth-child(n+4){grid-column:span 2}.in button{grid-column:span 2;padding:0}dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="head"><h1>指揮官經驗計算機</h1>
+    <div class="dl" id="dl"><a href="https://github.com/tcr-tools-personal/tcr-exp-calculator/raw/main/TCR-Exp-Calculator.exe">下載 Windows 版</a><p>免安裝。首次執行若出現 SmartScreen 警告，點「其他資訊」→「仍要執行」。</p></div></div>
+  <div class="top">
+    <div class="set">
+      <div><label for="tol">可低於指揮官幾級</label>
+        <div class="step"><button type="button" id="tolDown" aria-label="減少一級">−</button><input id="tol" aria-describedby="tolHint" inputmode="numeric" autocomplete="off"><button type="button" id="tolUp" aria-label="增加一級">+</button></div><p class="hint" id="tolHint">TCR 目前設計為 5 級</p></div>
+      <label>指揮官目前等級<input id="lv" inputmode="numeric" autocomplete="off"></label>
+      <div><label for="exp0">目前兵科累積經驗</label><input id="exp0" inputmode="numeric" autocomplete="off" aria-describedby="expHint"><p class="hint" id="expHint"></p></div>
+    </div>
+    <div class="res" aria-live="polite">
+      <div class="lv" id="final"></div>
+      <div class="facts" id="facts"></div>
+    </div>
+  </div>
+  <p class="rule" id="rule"></p>
+  <div class="ruler" id="ruler" aria-hidden="true"></div>
+</header>
+<main>
+  <section class="band">
+    <div class="bar-h"><h2>練兵批次</h2>
+      <button type="button" id="undo" disabled>復原</button><button type="button" id="clear">全部清除</button><button type="button" id="add">新增一批</button></div>
+    <div id="rows"></div>
+    <p class="note" style="margin-bottom:0">由上往下依序累積，下一批的門檻會依上一批練完後的指揮官等級計算。預設內容是範例，可直接改。</p>
+  </section>
+  <section class="band" style="padding-top:0">
+    <h2>計算規則說明</h2>
+    <dl class="how">
+      <div><dt>單位幾級開始有經驗</dt><dd>從「指揮官等級 − 可低於幾級」再往上升開始算。預設填 5，這是 TCR 目前的設計：指揮官 50 級時，從 45 升 46 開始算。日後設計有變，改這個數字就好。</dd></div>
+      <div><dt>每升一級給多少經驗</dt><dd>單位從幾級往上升，就給幾點經驗：45 升 46 給 45 點，46 升 47 給 46 點。每隻的經驗加總後乘上單位數量，再加上額外經驗、減去扣除經驗，就是本批經驗。</dd></div>
+      <div><dt>門檻怎麼決定</dt><dd>每批在開始時，用當下的指揮官等級決定一次門檻，整批都用同一個。練完後才更新指揮官等級，給下一批使用。</dd></div>
+      <div><dt>「可能高估」是什麼意思</dt><dd>假設整批單位同時練，指揮官中途可能升得太快，讓單位落到門檻以下。這時會出現提示，但數字不會自動扣除。把這批拆成幾批，結果會更接近實際。</dd></div>
+      <div><dt>填 0 就是原版計算機的保守算法</dt><dd>指揮官 10 級時，填 0 會從 10 升 11 才開始算，和原版計算機相同。想把 9 升 10 也算進去，就填 1。</dd></div>
+      <div class="memo"><dt>備註 <mark>尚未確認，可在遊戲內驗證</mark></dt><dd><ul>
+        <li>這裡的「原版計算機」是指 <a href="https://tacticalcommandersrarchive.github.io/my-tc-site1/calculator.html">Tactical Commanders R Community Archive 的經驗計算機</a>（製作者 페디엘），不是指遊戲本身。</li>
+        <li>依玩家記憶，指揮官 10 級時，單位升到 10 級（9 升 10）就會拿到經驗。</li>
+        <li>推測原版計算機從 10 升 11 才算，是刻意保守：練兵途中指揮官可能先升級，有些單位升到 10 級時就拿不到經驗，所以不會每隻都拿滿。</li>
+        <li>驗證方法：指揮官 10 級時，讓一隻 9 級單位升到 10 級，比較前後的指揮官經驗。增加 9 點，就表示 9 升 10 有算。</li>
+      </ul></dd></div>
+
+      <div><dt>指揮官等級怎麼算</dt><dd>每一級的累積經驗上限是 6 × 等級 × 等級，超過才升下一級。例如 50 級的上限是 15,000，累積到 15,001 就是 51 級。上方填了「目前兵科累積經驗」，就從實際經驗開始算並自動帶出等級；沒填則從該等級的最低經驗開始算，結果只是估計。</dd></div>
+    </dl>
+  </section>
+  <section class="band" style="padding-top:0">
+    <h2>指揮官累積經驗表</h2>
+    <p class="note">數字是該等級的累積經驗上限，超過就升到下一級。橘色是全部練完後的等級。</p>
+    <ol id="exp"></ol>
+  </section>
+</main>
+<footer class="band">計算公式取自 <a href="https://tacticalcommandersrarchive.github.io/my-tc-site1/calculator.html">Tactical Commanders R Community Archive 的原版計算機</a>（製作者 페디엘）。</footer>
+<script>
+{
+const MAX=112,KEY='tc-exp-v1',$=i=>document.getElementById(i);
+const F=[['count','單位數量'],['start','起始等級'],['end','結束等級'],['add','額外加經驗'],['sub','扣除經驗']];
+const O=[['step','從哪一級起算'],['one','每隻經驗'],['line','本批經驗'],['sum','累積經驗'],['grade','指揮官等級'],['next','距離升級']];
+const need=l=>6*l*l, tri=n=>n*(n+1)/2, fmt=n=>Math.round(n).toLocaleString('zh-TW');
+const num=v=>{const n=Number(String(v??'').replace(/[,，\s]/g,''));return Number.isFinite(n)?n:0};
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,Math.floor(n)));
+const unitExp=(a,b)=>b<=a?0:tri(b-1)-tri(a-1);
+const grade=t=>{for(let l=1;l<=MAX;l++)if(t<=need(l))return l;return MAX+1};
+const show=g=>g>MAX?'超過 112':String(g);
+
+// gap：起算那一段的出發等級可低於指揮官幾級，0 與原版計算機相同
+function compute(s,gap){
+  // 有填累積經驗就以它為準並推算等級；沒填就用該等級的最低經驗
+  const has=String(s.exp??'').trim()!=='',lv=clamp(num(s.lv),1,MAX);
+  const base=has?Math.max(0,Math.floor(num(s.exp))):need(lv-1),L0=has?Math.min(grade(base),MAX):lv;
+  // 剛好在等級交界時，以使用者填的等級為準
+  const at=t=>t>=base?Math.max(grade(t),L0):grade(t);
+  let t=base;
+  const rows=s.rows.map(r=>{
+    const count=Math.max(0,Math.floor(num(r.count))),start=clamp(num(r.start),1,MAX),end=clamp(num(r.end),0,MAX);
+    const cmd=at(t),min=Math.max(1,Math.min(cmd,MAX)-gap),eff=Math.max(start,min),one=unitExp(eff,end);
+    let msg='';
+    if(count&&end&&end<=eff)msg=`這批拿不到經驗：指揮官 ${show(cmd)} 級，單位要練到 ${eff+1} 級以上才算。`;
+    else if(count&&one){let x=t;for(let l=eff;l<end;l++){if(Math.min(at(x),MAX)-gap>l){msg=`這批可能高估：同時練的話，單位從 ${l} 級升 ${l+1} 級時，指揮官約已 ${show(at(x))} 級，超出容許差距。可拆成幾批再算。`;break}x+=count*l}}
+    const line=Math.max(0,one*count+num(r.add)-num(r.sub));
+    t+=line;const g=at(t);
+    return{start,end,eff,step:`${eff} → ${eff+1}`,one,line,sum:t,grade:show(g),next:g>=MAX?'-':fmt(need(g)-t),msg};
+  });
+  return{L0,base,has,total:t,g:at(t),rows};
+}
+
+const blank=()=>({count:'1',start:'',end:'',add:'',sub:''});
+const sample=()=>({v:3,tol:'5',lv:'50',exp:'',rows:[{count:'12',start:'1',end:'70',add:'',sub:''},{count:'12',start:'1',end:'85',add:'',sub:''}]});
+let S,prev=null;
+const pct=l=>(l-1)/(MAX-1)*100;
+const box=(c,a,b)=>b>a?`<div class="bar ${c}" style="left:${pct(a)}%;width:${pct(b)-pct(a)}%"></div>`:'';
+
+function build(){
+  $('tol').value=S.tol;$('lv').value=S.lv;$('exp0').value=S.exp;
+  $('rows').innerHTML=S.rows.map((r,i)=>`<div class="row" data-i="${i}"><div class="in">${F.map(([k,n])=>`<label>${n}<input id="${k}${i}" data-k="${k}" inputmode="numeric" autocomplete="off"></label>`).join('')}<button type="button" data-del aria-label="刪除第 ${i+1} 批">刪除</button></div><div class="track" aria-hidden="true"></div><dl>${O.map(([k,n])=>`<div><dt>${n}</dt><dd data-o="${k}"></dd></div>`).join('')}</dl><p class="msg"></p></div>`).join('');
+  document.querySelectorAll('#rows input').forEach(e=>e.value=S.rows[e.closest('.row').dataset.i][e.dataset.k]);
+  draw();
+}
+function draw(){
+  const tol=clamp(num(S.tol),0,MAX-1),c=compute(S,tol),old=compute(S,0),from=Math.max(1,c.L0-tol);
+  $('final').innerHTML=`<small>${c.L0} → </small>${c.g>MAX?'112+':c.g}`;
+  $('exp0').placeholder=fmt(need(c.L0-1));
+  const left=need(c.L0)-c.base;
+  $('expHint').textContent=!c.has?'選填，空白以該級最低值計算':left<0?'已超過 112 級上限':c.L0===MAX?'已達最高等級':`還差 ${fmt(left)} 到本級上限`;
+  const diff=c.total-old.total;
+  $('facts').innerHTML=`<div>獲得經驗 <b>${fmt(c.total-c.base)}</b></div><div>累積經驗 <b>${fmt(c.total)}</b></div><div>${diff?`比原版計算機${diff>0?'多':'少'} <b>${fmt(Math.abs(diff))}</b>（原版計算機到 ${show(old.g)} 級）`:'與原版計算機結果相同'}</div>`;
+  $('rule').textContent=`指揮官 ${c.L0} 級時，單位從 ${from} 級升 ${from+1} 級開始計算指揮官經驗。`;
+  $('ruler').innerHTML=box('no',1,from)+box('tolz',from,c.L0)+box('can',c.L0,MAX)+
+    `<div class="pin" style="left:${pct(c.L0)}%"><span style="transform:translateX(-${pct(c.L0)}%)">指揮官 ${c.L0} 級</span></div>`+
+    [1,20,40,60,80,100,112].map(l=>`<div class="tick" style="left:${pct(l)}%;transform:translateX(-${l===1?0:l===112?100:50}%)">${l}</div>`).join('');
+  document.querySelectorAll('.row').forEach((el,i)=>{
+    const r=c.rows[i];
+    el.querySelectorAll('[data-o]').forEach(d=>{const v=r[d.dataset.o];d.textContent=typeof v==='number'?fmt(v):v});
+    el.querySelector('.msg').textContent=r.msg;
+    const seg=(k,a,b)=>b>a?`<i class="${k}" style="left:${pct(a)}%;width:${pct(b)-pct(a)}%"></i>`:'';
+    el.querySelector('.track').innerHTML=seg('w',r.start,Math.min(r.eff,r.end))+seg('g',r.eff,r.end);
+  });
+  $('exp').innerHTML=Array.from({length:MAX},(_,i)=>i+1).map(l=>`<li class="${l===c.g?'now':l<c.g?'past':''}"><b>${l}</b><span>${fmt(need(l))}</span></li>`).join('');
+  $('undo').disabled=!prev;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+}
+// Windows 版是從本機檔案開啟，不需要再顯示下載連結
+$('dl').hidden=location.protocol==='file:';
+const keep=()=>{prev=JSON.stringify(S)};
+
+$('tol').addEventListener('input',e=>{S.tol=e.target.value;draw()});
+// 等級與累積經驗連動：改等級會清掉經驗，填經驗會帶出等級
+$('lv').addEventListener('input',e=>{S.lv=e.target.value;S.exp=$('exp0').value='';draw()});
+$('exp0').addEventListener('input',e=>{S.exp=e.target.value;if(S.exp.trim()!=='')S.lv=$('lv').value=String(Math.min(grade(Math.max(0,Math.floor(num(S.exp)))),MAX));draw()});
+// 離開欄位時，把超出範圍的值修正成實際採用的值
+$('tol').addEventListener('change',e=>{S.tol=e.target.value=String(clamp(num(S.tol),0,MAX-1));draw()});
+$('lv').addEventListener('change',e=>{S.lv=e.target.value=String(clamp(num(S.lv),1,MAX));draw()});
+$('exp0').addEventListener('change',e=>{if(S.exp.trim()!=='')S.exp=String(Math.max(0,Math.floor(num(S.exp))));else S.exp='';e.target.value=S.exp;draw()});
+const bump=d=>{S.tol=$('tol').value=String(clamp(num(S.tol)+d,0,MAX-1));draw()};
+$('tolDown').addEventListener('click',()=>bump(-1));$('tolUp').addEventListener('click',()=>bump(1));
+$('rows').addEventListener('input',e=>{S.rows[e.target.closest('.row').dataset.i][e.target.dataset.k]=e.target.value;draw()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;keep();S.rows.splice(b.closest('.row').dataset.i,1);if(!S.rows.length)S.rows.push(blank());build()});
+$('add').addEventListener('click',()=>{S.rows.push(blank());build();$('start'+(S.rows.length-1)).focus()});
+$('clear').addEventListener('click',()=>{keep();S={...S,exp:'',rows:[blank()]};build()});
+$('undo').addEventListener('click',()=>{if(prev){S=JSON.parse(prev);prev=null;build()}});
+
+const ok=s=>s&&Array.isArray(s.rows)&&s.rows.length;
+const start=d=>{let s=d?.S;if(!ok(s))try{s=JSON.parse(localStorage.getItem(KEY))}catch{}S=ok(s)?s:sample();
+  // 舊版預設是 4，已存的舊資料改成現在的預設 5（只做一次）
+  if(!S.v){S.v=2;if(S.tol==='4')S.tol='5'}
+  // 舊欄位「本級已有經驗」換算成累積經驗
+  if(S.v<3){const l=clamp(num(S.lv),1,MAX);S.exp=num(S.have)>0?String(need(l-1)+clamp(num(S.have),0,need(l)-need(l-1))):'';delete S.have;S.v=3}
+  build()};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
