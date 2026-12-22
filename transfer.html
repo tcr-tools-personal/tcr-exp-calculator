@@ -29,19 +29,19 @@ input{font:700 20px var(--num)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .sum{margin-top:10px;font-size:14px}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px}
-.card h2{margin:0}
-.lv{font:700 clamp(44px,6.5vw,68px)/1 var(--num);margin:6px 0 10px;white-space:nowrap}.lv small{font-size:.38em;color:var(--dim)}
-.bar{height:10px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hot)}
-dl{display:grid;gap:4px;margin:14px 0 0}dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}dt{color:var(--dim);font-size:13px}dd{margin:0;font:600 17px var(--num);font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px}.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+.card h2{margin:0;font-size:15px}
+.lv{font:700 34px/1.1 var(--num);white-space:nowrap}.lv small{font-size:.55em;color:var(--dim)}
+.bar{height:5px;margin-top:4px;background:var(--line);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hot)}
+dl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;margin:6px 0 0}dl div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}dt{color:var(--dim);font-size:13px}dd{margin:0;font:600 15px var(--num);font-variant-numeric:tabular-nums}
 ul{margin:0;padding-left:1.3em;max-width:72ch}
 .scroll{overflow-x:auto}table{width:100%;min-width:860px;border-collapse:collapse}th{padding:8px 10px;font-size:13px;text-align:left;border-bottom:3px solid var(--gain);white-space:nowrap}td{padding:6px 10px;border-bottom:1px solid var(--line)}
 .n{text-align:right}td.n{font:600 16px var(--num);font-variant-numeric:tabular-nums}.k{font:700 20px/1 var(--num)}
 .u{display:inline-block;margin:2px 12px 2px 0;font-weight:700;font-size:14px;white-space:nowrap}.u i{font-style:normal;font-weight:500;font-size:12px;padding:1px 6px;margin-right:5px;border-radius:3px;color:#1b2012}
 .步兵{background:#e3cf8c}.裝甲{background:#ffb184}.飛行{background:#a9d3e0}.特殊{background:#c9dc9c}
-.b{width:120px;font-size:13px}.b div{height:6px;background:var(--hot);margin-top:3px}
+.b{width:90px;font-size:13px}.b div{height:6px;background:var(--hot);margin-top:3px}
 .note{color:var(--dim);font-size:14px;margin-bottom:12px}
-@media(max-width:720px){.pair{grid-template-columns:minmax(0,1fr);gap:16px}.arrow{transform:rotate(90deg);justify-self:center;width:32px}.card{padding:14px}.res{gap:10px}
+@media(max-width:720px){.pair{grid-template-columns:minmax(0,1fr);gap:16px}.arrow{transform:rotate(90deg);justify-self:center;width:32px}.card{padding:8px 10px}.top{flex-wrap:nowrap;gap:0 6px}.card h2{font-size:13px;white-space:nowrap}.lv{font-size:25px}.res{gap:10px}
 /* 手機：每個倍率排成一塊，不用左右滑 */
 table{min-width:0}table,tbody{display:block}thead{display:none}
 tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
@@ -90,13 +90,13 @@ function draw(){
   const k1=+S.k1,k2=+S.k2,l1=level(S.l1),l2=level(S.l2);
   $('s1').textContent=`累積經驗 ${fmt(total(k1,l1))}`;$('s2').textContent=`原有經驗 ${fmt(total(k2,l2))}`;
   $('res').innerHTML=[70,100].map(p=>{const r=transfer(k1,l1,k2,l2,p),max=r.l===MAX;
-    return `<section class="card"><h2>${p}% 轉換</h2><div class="lv"><small>${l2} → </small>${r.l}</div><div class="bar"><i style="width:${max?100:r.into/r.step*100}%"></i></div><dl><div><dt>轉移經驗</dt><dd>${fmt(r.gain)}</dd></div><div><dt>${max?'超出 100 級':'距離下一級'}</dt><dd>${fmt(max?r.into:r.left)}</dd></div></dl></section>`}).join('');
+    return `<section class="card"><div class="top"><h2>${p}% 轉換</h2><div class="lv"><small>${l2} → </small>${r.l}</div></div><div class="bar"><i style="width:${max?100:r.into/r.step*100}%"></i></div><dl><div><dt>轉移經驗</dt><dd>${fmt(r.gain)}</dd></div><div><dt>${max?'超出 100 級':'距離下一級'}</dt><dd>${fmt(max?r.into:r.left)}</dd></div></dl></section>`}).join('');
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
 }
 for(const k of['k1','k2'])$(k).innerHTML=U.map(([v,n])=>`<option value="${v}">${v}（${n.map(x=>x[1]).join('、')}）</option>`).join('');
 for(const f of F)$(f).addEventListener('input',e=>{S[f]=e.target.value;draw()});
 for(const f of['l1','l2'])$(f).addEventListener('change',e=>{S[f]=e.target.value=String(level(S[f]));draw()});
-$('tb').innerHTML=U.map(([k,u])=>`<tr><td class="k">${k}</td><td class="us">${u.map(([a,b])=>`<span class="u"><i class="${a}">${a}</i>${b}</span>`).join('')}</td><td class="b">${(k/3).toFixed(2)} 倍<div style="width:${k/11*100}%"></div></td>${[30,45,60,100].map(l=>`<td class="n" data-l="${l} 級">${fmt(total(k,l))}</td>`).join('')}</tr>`).join('');
+$('tb').innerHTML=U.map(([k,u])=>`<tr><td class="k">${k}</td><td class="us">${u.map(([a,b])=>`<span class="u"><i class="${a}">${a}</i>${b}</span>`).join('')}</td><td class="b">${(k/3).toFixed(2)} 倍<div style="width:${k*5}px"></div></td>${[30,45,60,100].map(l=>`<td class="n" data-l="${l} 級">${fmt(total(k,l))}</td>`).join('')}</tr>`).join('');
 const start=d=>{let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(s&&F.every(f=>typeof s[f]==='string')&&[s.k1,s.k2].every(k=>U.some(u=>String(u[0])===k)))S=s;
   for(const f of F)$(f).value=S[f];draw()};
