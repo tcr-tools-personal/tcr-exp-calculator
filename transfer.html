@@ -40,6 +40,7 @@ ul{margin:0;padding-left:1.3em;max-width:72ch}
 .u{display:inline-block;margin:2px 12px 2px 0;font-weight:700;font-size:14px;white-space:nowrap}.u i{font-style:normal;font-weight:500;font-size:12px;padding:1px 6px;margin-right:5px;border-radius:3px;color:#1b2012}
 .步兵{background:#e3cf8c}.裝甲{background:#ffb184}.飛行{background:#a9d3e0}.特殊{background:#c9dc9c}
 .b{width:90px;font-size:13px}.b div{height:6px;background:var(--hot);margin-top:3px}
+.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-bottom:8px}.hd h2{margin:0}.hd a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--gain);border-radius:4px;color:inherit;font-size:14px;font-weight:700;text-decoration:none}.hd a:hover{background:var(--card)}
 .note{color:var(--dim);font-size:14px;margin-bottom:12px}
 .q{min-width:0;font-variant-numeric:tabular-nums}.q th{border-bottom:1px solid var(--line)}.q thead th{border-bottom:3px solid var(--gain)}.q th b{font:700 18px/1.2 var(--num)}.q td,.q .c{padding:6px 2px;text-align:center}.q td{font:600 17px var(--num)}.q th small{margin-left:8px;font-weight:400;font-size:12px;color:var(--dim);white-space:normal}.q .c{width:66px}.q td small{font-size:14px}.q .ph{display:none}
 @media(max-width:720px){.pair{grid-template-columns:minmax(0,1fr);gap:16px}.arrow{transform:rotate(90deg);justify-self:center;width:32px}.card{padding:8px 10px}.top{flex-wrap:nowrap;gap:0 6px}.card h2{font-size:13px;white-space:nowrap}.lv{font-size:25px}.res{gap:10px}
@@ -64,8 +65,8 @@ table{min-width:0}.units,.units tbody{display:block}.units thead{display:none}
 </header>
 <main>
   <div class="band"><div class="res" id="res" aria-live="polite"></div></div>
-  <section class="band" style="padding-top:0"><h2>60 級 70% 轉換速查表</h2><p class="note">60 級單位以 70% 轉給 1 級單位後的等級。左邊找轉移單位的倍率，上面找接受單位的倍率，顏色越深等級越高。<br>同樣是 60 級，剛升上來和快升 61 級的累積經驗約差 5%，轉換結果也會不同。「53–54」表示剛升 60 級時到 53 級，60 級滿（差 1 點升 61 級）時到 54 級；只有一個數字代表兩種情況相同。</p><table class="q" id="q"></table></section>
-  <section class="band" style="padding-top:0"><h2>兵種升級經驗表</h2><p class="note">單隻從 1 級起累計的經驗。經驗倍率越大，升級越慢；所需倍數以倍率 3 的兵種為 1 倍。</p>
+  <section class="band" style="padding-top:0"><div class="hd"><h2>60 級 70% 轉換速查表</h2><a href="https://tcr-tools-personal.github.io/tcr-exp-calculator/TCR-transfer-60-70.png" download="TCR-transfer-60-70.png" target="_blank" rel="noopener" aria-label="下載速查表圖片">下載圖片</a></div><p class="note">60 級單位以 70% 轉給 1 級單位後的等級。左邊找轉移單位的倍率，上面找接受單位的倍率，顏色越深等級越高。<br>同樣是 60 級，剛升上來和快升 61 級的累積經驗約差 5%，轉換結果也會不同。「53–54」表示剛升 60 級時到 53 級，60 級滿（差 1 點升 61 級）時到 54 級；只有一個數字代表兩種情況相同。</p><table class="q" id="q"></table></section>
+  <section class="band" style="padding-top:0"><div class="hd"><h2>兵種升級經驗表</h2><a href="https://tcr-tools-personal.github.io/tcr-exp-calculator/TCR-unit-exp.png" download="TCR-unit-exp.png" target="_blank" rel="noopener" aria-label="下載兵種表圖片">下載圖片</a></div><p class="note">單隻從 1 級起累計的經驗。經驗倍率越大，升級越慢；所需倍數以倍率 3 的兵種為 1 倍。</p>
     <div class="scroll" tabindex="0" role="region" aria-label="兵種升級經驗表"><table class="units"><thead><tr><th>經驗倍率</th><th>兵種</th><th>所需倍數</th><th class="n">練到 30 級</th><th class="n">練到 45 級</th><th class="n">練到 60 級</th><th class="n">練到 100 級</th></tr></thead><tbody id="tb"></tbody></table></div></section>
   <section class="band" style="padding-top:0"><h2>計算方式</h2><ul>
     <li>單位從 1 級練到 L 級的累積經驗 = 倍率 × (L − 1) × L × (2L − 1) ÷ 6。</li>
