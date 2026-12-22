@@ -41,11 +41,13 @@ ul{margin:0;padding-left:1.3em;max-width:72ch}
 .步兵{background:#e3cf8c}.裝甲{background:#ffb184}.飛行{background:#a9d3e0}.特殊{background:#c9dc9c}
 .b{width:90px;font-size:13px}.b div{height:6px;background:var(--hot);margin-top:3px}
 .note{color:var(--dim);font-size:14px;margin-bottom:12px}
+.q{min-width:0;font-variant-numeric:tabular-nums}.q th{border-bottom:1px solid var(--line)}.q thead th{border-bottom:3px solid var(--gain)}.q th b{font:700 18px/1.2 var(--num)}.q td,.q .c{padding:6px 2px;text-align:center}.q td{font:600 17px var(--num)}.q th small{margin-left:8px;font-weight:400;font-size:12px;color:var(--dim);white-space:normal}.q .c{width:66px}.q .ph{display:none}
 @media(max-width:720px){.pair{grid-template-columns:minmax(0,1fr);gap:16px}.arrow{transform:rotate(90deg);justify-self:center;width:32px}.card{padding:8px 10px}.top{flex-wrap:nowrap;gap:0 6px}.card h2{font-size:13px;white-space:nowrap}.lv{font-size:25px}.res{gap:10px}
 /* 手機：每個倍率排成一塊，不用左右滑 */
-table{min-width:0}table,tbody{display:block}thead{display:none}
-tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
-td{padding:0;border:0}.k{grid-column:span 2}.k::before{content:"倍率 ";font:500 13px "Noto Sans TC",sans-serif;color:var(--dim)}
+table{min-width:0}.units,.units tbody{display:block}.units thead{display:none}
+.units tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.q .c{width:auto}.q th small,.q .pc{display:none}.q .ph{display:inline}.q th{padding:6px 4px}.q th b{font-size:15px}.q td{font-size:15px}
+.units td{padding:0;border:0}.k{grid-column:span 2}.k::before{content:"倍率 ";font:500 13px "Noto Sans TC",sans-serif;color:var(--dim)}
 .b{grid-column:span 2;width:auto}.us{grid-column:1/-1;order:1}td.n{order:2;text-align:left}td.n::before{content:attr(data-l);display:block;font:500 12px/1.4 "Noto Sans TC",sans-serif;color:var(--dim)}}
 </style>
 </head>
@@ -62,8 +64,9 @@ td{padding:0;border:0}.k{grid-column:span 2}.k::before{content:"倍率 ";font:50
 </header>
 <main>
   <div class="band"><div class="res" id="res" aria-live="polite"></div></div>
+  <section class="band" style="padding-top:0"><h2>60 級 70% 轉換速查表</h2><p class="note">60 級單位以 70% 轉給 1 級單位後的等級。左邊找轉移單位的倍率，上面找接受單位的倍率，顏色越深等級越高。</p><table class="q" id="q"></table></section>
   <section class="band" style="padding-top:0"><h2>兵種升級經驗表</h2><p class="note">單隻從 1 級起累計的經驗。經驗倍率越大，升級越慢；所需倍數以倍率 3 的兵種為 1 倍。</p>
-    <div class="scroll" tabindex="0" role="region" aria-label="兵種升級經驗表"><table><thead><tr><th>經驗倍率</th><th>兵種</th><th>所需倍數</th><th class="n">練到 30 級</th><th class="n">練到 45 級</th><th class="n">練到 60 級</th><th class="n">練到 100 級</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+    <div class="scroll" tabindex="0" role="region" aria-label="兵種升級經驗表"><table class="units"><thead><tr><th>經驗倍率</th><th>兵種</th><th>所需倍數</th><th class="n">練到 30 級</th><th class="n">練到 45 級</th><th class="n">練到 60 級</th><th class="n">練到 100 級</th></tr></thead><tbody id="tb"></tbody></table></div></section>
   <section class="band" style="padding-top:0"><h2>計算方式</h2><ul>
     <li>單位從 1 級練到 L 級的累積經驗 = 倍率 × (L − 1) × L × (2L − 1) ÷ 6。</li>
     <li>轉移的經驗會加在接受單位原有的經驗上，再換算成等級，最高算到 100 級。</li>
@@ -76,7 +79,7 @@ td{padding:0;border:0}.k{grid-column:span 2}.k::before{content:"倍率 ";font:50
 const MAX=100,KEY='tc-transfer-v1',$=i=>document.getElementById(i);
 const U=[[3,'步兵 戰猿,步兵 魅影'],[3.5,'步兵 狙擊者'],[4,'步兵 GTA火箭兵,步兵 哥利亞,特殊 救護兵,特殊 修理者'],[5,'步兵 雙管巴爾幹,步兵 刀峰,步兵 榴彈兵'],[6,'步兵 巨人,特殊 雷達小隊,特殊 地雷'],[7,'步兵 巴茲,特殊 日蝕'],[8,'裝甲 輕型摩托車,裝甲 氣墊車,特殊 支援者'],[9,'步兵 鈦拉諾,步兵 鯊魚,裝甲 自走砲,裝甲 突岩,特殊 空雷'],[10,'裝甲 公爵,裝甲 中坦,裝甲 重坦,裝甲 幽公,飛行 轟炸機,飛行 艾洛比'],[11,'飛行 獵戶座,飛行 執法者,飛行 蛇夫座,飛行 火之鷹']].map(([k,u])=>[k,u.split(',').map(x=>x.split(' '))]);
 // 顯示時小數無條件進位（減 1e-6 避免浮點誤差多進一位），計算仍用原值
-const fmt=n=>Math.ceil(n-1e-6).toLocaleString('zh-TW');
+const fmt=n=>(Math.ceil(n-1e-6)||0).toLocaleString('zh-TW');
 const total=(k,l)=>k*(l-1)*l*(2*l-1)/6;
 const level=v=>{const n=Number(String(v).trim());return Number.isFinite(n)?Math.max(1,Math.min(MAX,Math.floor(n))):1};
 function transfer(k1,l1,k2,l2,pct){
@@ -98,6 +101,7 @@ for(const k of['k1','k2'])$(k).innerHTML=U.map(([v,n])=>`<option value="${v}">${
 for(const f of F)$(f).addEventListener('input',e=>{S[f]=e.target.value;draw()});
 for(const f of['l1','l2'])$(f).addEventListener('change',e=>{S[f]=e.target.value=String(level(S[f]));draw()});
 $('tb').innerHTML=U.map(([k,u])=>`<tr><td class="k">${k}</td><td class="us">${u.map(([a,b])=>`<span class="u"><i class="${a}">${a}</i>${b}</span>`).join('')}</td><td class="b">${(k/3).toFixed(2)} 倍<div style="width:${k*5}px"></div></td>${[30,45,60,100].map(l=>`<td class="n" data-l="${l} 級">${fmt(total(k,l))}</td>`).join('')}</tr>`).join('');
+$('q').innerHTML=`<thead><tr><th scope="col"><span class="pc">轉移單位 ↓　接受單位 →</span><span class="ph">倍率</span></th>${U.map(([k])=>`<th scope="col" class="c"><b>${k}</b></th>`).join('')}</tr></thead><tbody>${U.map(([a,u])=>`<tr><th scope="row"><b>${a}</b><small>${u.map(x=>x[1]).join('、')}</small></th>${U.map(([b])=>{const l=transfer(a,60,b,1,70).l;return `<td style="background:color-mix(in srgb,var(--gain) ${Math.round((l-30)*.7)}%,transparent)">${l}</td>`}).join('')}</tr>`).join('')}</tbody>`;
 const start=d=>{let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(s&&F.every(f=>typeof s[f]==='string')&&[s.k1,s.k2].every(k=>U.some(u=>String(u[0])===k)))S=s;
   for(const f of F)$(f).value=S[f];draw()};
