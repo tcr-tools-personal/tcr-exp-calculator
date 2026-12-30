@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>指揮官經驗計算機</title>
-<meta name="claude:search" content="Tactical Commanders 指揮官經驗計算機。輸入指揮官等級或目前兵科累積經驗、可低於幾級仍有經驗，以及每批單位的數量與等級，即時算出累積經驗與指揮官等級。橄欖綠軍事風格，附 1 到 112 級等級尺與累積經驗表，另有經驗轉移與兵種表分頁。Commander XP and level calculator.">
+<meta name="claude:search" content="Tactical Commanders 指揮官經驗計算機。輸入指揮官等級或目前兵科累積經驗、可低於幾級仍有經驗，以及每批單位的數量與等級，即時算出累積經驗與指揮官等級。機甲控制台風格，附 1 到 112 級等級尺與累積經驗表，另有經驗轉移與兵種表分頁。Commander XP and level calculator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Saira+Condensed:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -70,8 +70,9 @@ footer{color:var(--dim);font-size:13px;padding-top:0!important}a{color:inherit}
 @media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.how{grid-template-columns:minmax(0,1fr)!important}.set{grid-template-columns:repeat(2,minmax(0,1fr))}.set>:first-child{grid-column:1/-1}.in{grid-template-columns:repeat(6,minmax(0,1fr))}.in label{grid-column:span 2}.in label:nth-child(n+4){grid-column:span 2}.in button{grid-column:span 2;padding:0}dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<link rel="stylesheet" href="cyberpunk.css">
 </head>
-<body>
+<body class="commander">
 <header class="band">
   <nav aria-label="計算機分頁"><a href="index.html" aria-current="page">指揮官經驗</a><a href="transfer.html">經驗轉移與兵種表</a></nav>
   <div class="head"><div><h1>指揮官經驗計算機</h1><p class="made">製作日期：<time datetime="2026-12-22">2026 年 12 月 22 日</time>。遊戲之後若改版，結果可能不準。</p></div>
@@ -84,7 +85,7 @@ footer{color:var(--dim);font-size:13px;padding-top:0!important}a{color:inherit}
       <div><label for="exp0">目前兵科累積經驗</label><input id="exp0" inputmode="numeric" autocomplete="off" aria-describedby="expHint"><p class="hint" id="expHint"></p></div>
     </div>
     <div class="res" aria-live="polite">
-      <div class="lv" id="final"></div>
+      <div class="level-readout"><p class="readout-label">預估指揮官等級</p><div class="lv" id="final"></div></div>
       <div class="facts" id="facts"></div>
     </div>
   </div>
@@ -118,7 +119,7 @@ footer{color:var(--dim);font-size:13px;padding-top:0!important}a{color:inherit}
   </section>
   <section class="band" style="padding-top:0">
     <h2>指揮官累積經驗表</h2>
-    <p class="note">數字是該等級的累積經驗上限，超過就升到下一級。橘色是全部練完後的等級。</p>
+    <p class="note">數字是該等級的累積經驗上限，超過就升到下一級。桃紅色是全部練完後的等級。</p>
     <ol id="exp"></ol>
   </section>
 </main>
@@ -127,7 +128,12 @@ footer{color:var(--dim);font-size:13px;padding-top:0!important}a{color:inherit}
 {
 const MAX=112,KEY='tc-exp-v1',$=i=>document.getElementById(i);
 const F=[['count','單位數量'],['start','起始等級'],['end','結束等級'],['add','額外加經驗'],['sub','扣除經驗']];
-const O=[['step','從哪一級起算'],['one','每隻經驗'],['line','本批經驗'],['sum','累積經驗'],['grade','指揮官等級'],['next','距離升級']];
+const highlights=[['grade','練完後的指揮官等級'],['line','本批經驗'],['next','距離升級']];
+const breakdown=[['step','從哪一級起算'],['one','每隻經驗'],['sum','累積經驗']];
+const renderStats=stats=>stats.map(([key,label])=>`<div><dt>${label}</dt><dd data-o="${key}"></dd></div>`).join('');
+const renderInputs=(fields,index)=>fields.map(([key,label])=>
+  `<label>${label}<input id="${key}${index}" data-k="${key}" inputmode="numeric" autocomplete="off"></label>`
+).join('');
 const need=l=>6*l*l, tri=n=>n*(n+1)/2, fmt=n=>Math.round(n).toLocaleString('zh-TW');
 const num=v=>{const n=Number(String(v??'').replace(/[,，\s]/g,''));return Number.isFinite(n)?n:0};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,Math.floor(n)));
@@ -164,7 +170,26 @@ const box=(c,a,b)=>b>a?`<div class="bar ${c}" style="left:${pct(a)}%;width:${pct
 
 function build(){
   $('tol').value=S.tol;$('lv').value=S.lv;$('exp0').value=S.exp;
-  $('rows').innerHTML=S.rows.map((r,i)=>`<div class="row" data-i="${i}"><div class="in">${F.map(([k,n])=>`<label>${n}<input id="${k}${i}" data-k="${k}" inputmode="numeric" autocomplete="off"></label>`).join('')}<button type="button" data-del aria-label="刪除第 ${i+1} 批">刪除</button></div><div class="track" aria-hidden="true"></div><dl>${O.map(([k,n])=>`<div><dt>${n}</dt><dd data-o="${k}"></dd></div>`).join('')}</dl><p class="msg"></p></div>`).join('');
+  $('rows').innerHTML=S.rows.map((row,i)=>`
+    <section class="row" data-i="${i}" aria-labelledby="batch-${i}">
+      <div class="batch-heading">
+        <h3 id="batch-${i}">第 ${i+1} 批</h3>
+        <button type="button" data-del aria-label="刪除第 ${i+1} 批">刪除</button>
+      </div>
+      <div class="batch-inputs">
+        ${renderInputs(F.slice(0,3),i)}
+        <div class="batch-adjustments">${renderInputs(F.slice(3),i)}</div>
+      </div>
+      <dl class="batch-results">${renderStats(highlights)}</dl>
+      <p class="msg"></p>
+      <details class="batch-details">
+        <summary>計算明細</summary>
+        <dl class="batch-breakdown">${renderStats(breakdown)}</dl>
+        <p class="batch-track-label">單位升級區間</p>
+        <div class="track" aria-hidden="true"></div>
+        <div class="batch-legend"><span>不計經驗</span><span>計入經驗</span></div>
+      </details>
+    </section>`).join('');
   document.querySelectorAll('#rows input').forEach(e=>e.value=S.rows[e.closest('.row').dataset.i][e.dataset.k]);
   draw();
 }

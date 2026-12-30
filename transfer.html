@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>經驗轉移計算機</title>
-<meta name="claude:search" content="TCR 單位經驗轉移計算機。選擇轉移與接受單位的經驗倍率並輸入等級，同時顯示 70% 與 100% 轉換後的等級，下方附各兵種升級經驗表。橄欖綠軍事風格。Unit XP transfer calculator.">
+<meta name="claude:search" content="TCR 單位經驗轉移計算機。選擇轉移與接受單位的經驗倍率並輸入等級，同時顯示 50%、70% 與 100% 轉換後的等級，下方附各兵種升級經驗表。機甲控制台風格。Unit XP transfer calculator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Saira+Condensed:wght@600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -28,7 +28,7 @@ select,input{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;
 input{font:700 20px var(--num)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .sum{margin-top:10px;font-size:14px}
-.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px}.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
 .card h2{margin:0;font-size:15px}
 .lv{font:700 34px/1.1 var(--num);white-space:nowrap}.lv small{font-size:.55em;color:var(--dim)}
@@ -51,8 +51,9 @@ table{min-width:0}.hd{justify-content:space-between}.q{width:100%}.units,.units 
 .units td{padding:0;border:0}.k{grid-column:span 2}.k::before{content:"倍率 ";font:500 13px "Noto Sans TC",sans-serif;color:var(--dim)}
 .b{grid-column:span 2;width:auto}.us{grid-column:1/-1;order:1}td.n{order:2;text-align:left}td.n::before{content:attr(data-l);display:block;font:500 12px/1.4 "Noto Sans TC",sans-serif;color:var(--dim)}}
 </style>
+<link rel="stylesheet" href="cyberpunk.css">
 </head>
-<body>
+<body class="transfer">
 <header class="band">
   <nav aria-label="計算機分頁"><a href="index.html">指揮官經驗</a><a href="transfer.html" aria-current="page">經驗轉移與兵種表</a></nav>
   <h1>經驗轉移計算機</h1>
@@ -65,8 +66,13 @@ table{min-width:0}.hd{justify-content:space-between}.q{width:100%}.units,.units 
 </header>
 <main>
   <div class="band"><div class="res" id="res" aria-live="polite"></div></div>
-  <section class="band" style="padding-top:0"><div class="hd"><h2>60 級 70% 轉換速查表</h2><a href="https://tcr-tools-personal.github.io/tcr-exp-calculator/TCR-transfer-60-70.png" download="TCR-transfer-60-70.png" target="_blank" rel="noopener" aria-label="下載速查表圖片">下載圖片</a></div><p class="note">60 級單位以 70% 轉給 1 級單位後的等級。左邊找轉移單位的倍率，上面找接受單位的倍率，顏色越深等級越高。<br>同樣是 60 級，剛升上來和快升 61 級的累積經驗約差 5%，轉換結果也會不同。「53–54」表示剛升 60 級時到 53 級，60 級滿（差 1 點升 61 級）時到 54 級；只有一個數字代表兩種情況相同。</p><p class="lg lq">兵種底色　<span class="u 步兵">步兵</span><span class="u 裝甲">裝甲</span><span class="u 飛行">飛行</span><span class="u 特殊">特殊</span></p><table class="q" id="q"></table></section>
-  <section class="band" style="padding-top:0"><div class="hd"><h2>兵種升級經驗表</h2><a href="https://tcr-tools-personal.github.io/tcr-exp-calculator/TCR-unit-exp.png" download="TCR-unit-exp.png" target="_blank" rel="noopener" aria-label="下載兵種表圖片">下載圖片</a></div><p class="note">單隻從 1 級起累計的經驗。經驗倍率越大，升級越慢；所需倍數以倍率 3 的兵種為 1 倍。</p>
+  <section class="band" id="quick-reference" style="padding-top:0">
+    <div class="hd"><h2>66 級 70% 轉換速查表</h2><a href="TCR-transfer-66-70.png" download="TCR-transfer-66-70.png" aria-label="下載速查表圖片">下載圖片</a></div>
+    <p class="note">66 級單位以 70% 轉給 1 級單位後的等級。左邊找轉移單位的倍率，上面找接受單位的倍率，藍色越明顯，等級越高。<br>區間左端是剛升上 66 級時的結果，右端是差 1 點升上 67 級時的結果。只有一個數字代表兩種情況相同。</p>
+    <p class="lg lq">兵種底色　<span class="u 步兵">步兵</span><span class="u 裝甲">裝甲</span><span class="u 飛行">飛行</span><span class="u 特殊">特殊</span></p>
+    <table class="q" id="q"></table>
+  </section>
+  <section class="band" style="padding-top:0"><div class="hd"><h2>兵種升級經驗表</h2><a href="TCR-unit-exp.png" download="TCR-unit-exp.png" aria-label="下載兵種表圖片">下載圖片</a></div><p class="note">單隻從 1 級起累計的經驗。經驗倍率越大，升級越慢；所需倍數以倍率 3 的兵種為 1 倍。</p>
     <p class="lg">兵種底色　<span class="u 步兵">步兵</span><span class="u 裝甲">裝甲</span><span class="u 飛行">飛行</span><span class="u 特殊">特殊</span></p>
     <div class="scroll" tabindex="0" role="region" aria-label="兵種升級經驗表"><table class="units"><thead><tr><th>經驗倍率</th><th>兵種</th><th>所需倍數</th><th class="n">練到 30 級</th><th class="n">練到 45 級</th><th class="n">練到 60 級</th><th class="n">練到 100 級</th></tr></thead><tbody id="tb"></tbody></table></div></section>
   <section class="band" style="padding-top:0"><h2>計算方式</h2><ul>
@@ -79,6 +85,7 @@ table{min-width:0}.hd{justify-content:space-between}.q{width:100%}.units,.units 
 <script>
 {
 const MAX=100,KEY='tc-transfer-v1',$=i=>document.getElementById(i);
+const QUICK_LEVEL=66,QUICK_PERCENT=70;
 const U=[[3,'步兵 戰猿,步兵 魅影'],[3.5,'步兵 狙擊者'],[4,'步兵 GTA火箭兵,步兵 哥利亞,特殊 救護兵,特殊 修理者'],[5,'步兵 雙管巴爾幹,步兵 刀峰,步兵 榴彈兵'],[6,'步兵 巨人,特殊 雷達小隊,特殊 地雷,特殊 Heal Generator'],[7,'步兵 巴茲,特殊 日蝕'],[8,'裝甲 輕型摩托車,裝甲 氣墊車,特殊 支援者'],[9,'步兵 鈦拉諾,步兵 鯊魚,裝甲 自走砲,裝甲 突岩,特殊 空雷,特殊 Sweeper'],[10,'裝甲 公爵,裝甲 中坦,裝甲 重坦,裝甲 幽公,飛行 轟炸機,飛行 艾洛比,特殊 碉堡'],[11,'飛行 獵戶座,飛行 執法者,飛行 蛇夫座,飛行 火之鷹']].map(([k,u])=>[k,u.split(',').map(x=>x.split(/ (.+)/))]);
 // 顯示時小數無條件進位（減 1e-6 避免浮點誤差多進一位），計算仍用原值
 const fmt=n=>(Math.ceil(n-1e-6)||0).toLocaleString('zh-TW');
@@ -95,7 +102,7 @@ let S={k1:'3',l1:'60',k2:'3',l2:'1'};
 function draw(){
   const k1=+S.k1,k2=+S.k2,l1=level(S.l1),l2=level(S.l2);
   $('s1').textContent=`累積經驗 ${fmt(total(k1,l1))}`;$('s2').textContent=`原有經驗 ${fmt(total(k2,l2))}`;
-  $('res').innerHTML=[70,100].map(p=>{const r=transfer(k1,l1,k2,l2,p),max=r.l===MAX;
+  $('res').innerHTML=[50,70,100].map(p=>{const r=transfer(k1,l1,k2,l2,p),max=r.l===MAX;
     return `<section class="card"><div class="top"><h2>${p}% 轉換</h2><div class="lv"><small>${l2} → </small>${r.l}</div></div><div class="bar"><i style="width:${max?100:r.into/r.step*100}%"></i></div><dl><div><dt>轉移經驗</dt><dd>${fmt(r.gain)}</dd></div><div><dt>${max?'超出 100 級':'距離下一級'}</dt><dd>${fmt(max?r.into:r.left)}</dd></div></dl></section>`}).join('');
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
 }
@@ -103,7 +110,12 @@ for(const k of['k1','k2'])$(k).innerHTML=U.map(([v,n])=>`<option value="${v}">${
 for(const f of F)$(f).addEventListener('input',e=>{S[f]=e.target.value;draw()});
 for(const f of['l1','l2'])$(f).addEventListener('change',e=>{S[f]=e.target.value=String(level(S[f]));draw()});
 $('tb').innerHTML=U.map(([k,u])=>`<tr><td class="k">${k}</td><td class="us">${u.map(([a,b])=>`<span class="u ${a}" title="${a}">${b}</span>`).join('')}</td><td class="b">${(k/3).toFixed(2)} 倍<div style="width:${k*5}px"></div></td>${[30,45,60,100].map(l=>`<td class="n" data-l="${l} 級">${fmt(total(k,l))}</td>`).join('')}</tr>`).join('');
-$('q').innerHTML=`<thead><tr><th scope="col"><span class="pc">轉移單位 ↓　接受單位 →</span><span class="ph">倍率</span></th>${U.map(([k])=>`<th scope="col" class="c"><b>${k}</b></th>`).join('')}</tr></thead><tbody>${U.map(([a,u])=>`<tr><th scope="row"><b>${a}</b><small>${u.map(([c,n])=>`<span class="u ${c}" title="${c}">${n}</span>`).join('')}</small></th>${U.map(([b])=>{const l=transfer(a,60,b,1,70).l,full=(total(a,61)-1)*.7;let h=l;while(h<MAX&&total(b,h+1)<=full+1e-6)h++;return `<td style="background:color-mix(in srgb,var(--gain) ${Math.round((l-30)*.7)}%,transparent)">${l}${h>l?`<small>–${h}</small>`:''}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+$('q').innerHTML=`<thead><tr><th scope="col"><span class="pc">轉移單位 ↓　接受單位 →</span><span class="ph">倍率</span></th>${U.map(([k])=>`<th scope="col" class="c"><b>${k}</b></th>`).join('')}</tr></thead><tbody>${U.map(([a,u])=>`<tr><th scope="row"><b>${a}</b><small>${u.map(([c,n])=>`<span class="u ${c}" title="${c}">${n}</span>`).join('')}</small></th>${U.map(([b])=>{
+  const l=transfer(a,QUICK_LEVEL,b,1,QUICK_PERCENT).l;
+  const full=(total(a,QUICK_LEVEL+1)-1)*QUICK_PERCENT/100;
+  let h=l;while(h<MAX&&total(b,h+1)<=full+1e-6)h++;
+  return `<td style="background:color-mix(in srgb,var(--gain) ${Math.round((l-30)*.7)}%,transparent)">${l}${h>l?`<small>–${h}</small>`:''}</td>`;
+}).join('')}</tr>`).join('')}</tbody>`;
 const start=d=>{let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(s&&F.every(f=>typeof s[f]==='string')&&[s.k1,s.k2].every(k=>U.some(u=>String(u[0])===k)))S=s;
   for(const f of F)$(f).value=S[f];draw()};
