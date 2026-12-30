@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("TCR 指揮官經驗計算機")]
 [assembly: AssemblyProduct("TCR 指揮官經驗計算機")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 // 把內嵌的網頁和資源解到使用者資料夾，再用 Edge 的應用程式視窗開啟。
 // 路徑固定，瀏覽器才能記住上次輸入的內容。

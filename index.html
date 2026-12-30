@@ -126,7 +126,7 @@ footer{color:var(--dim);font-size:13px;padding-top:0!important}a{color:inherit}
 <footer class="band">計算公式取自 <a href="https://tacticalcommandersrarchive.github.io/my-tc-site1/calculator.html">Tactical Commanders R Community Archive 的原版計算機</a>（製作者 페디엘）。</footer>
 <script>
 {
-const MAX=112,KEY='tc-exp-v1',$=i=>document.getElementById(i);
+const MAX=112,UNIT_MAX=120,KEY='tc-exp-v1',$=i=>document.getElementById(i);
 const F=[['count','單位數量'],['start','起始等級'],['end','結束等級'],['add','額外加經驗'],['sub','扣除經驗']];
 const highlights=[['grade','練完後的指揮官等級'],['line','本批經驗'],['next','距離升級']];
 const breakdown=[['step','從哪一級起算'],['one','每隻經驗'],['sum','累積經驗']];
@@ -150,14 +150,14 @@ function compute(s,gap){
   const at=t=>t>=base?Math.max(grade(t),L0):grade(t);
   let t=base;
   const rows=s.rows.map(r=>{
-    const count=Math.max(0,Math.floor(num(r.count))),start=clamp(num(r.start),1,MAX),end=clamp(num(r.end),0,MAX);
+    const count=Math.max(0,Math.floor(num(r.count))),start=clamp(num(r.start),1,UNIT_MAX),end=clamp(num(r.end),0,UNIT_MAX);
     const cmd=at(t),min=Math.max(1,Math.min(cmd,MAX)-gap),eff=Math.max(start,min),one=unitExp(eff,end);
     let msg='';
-    if(count&&end&&end<=eff)msg=`這批拿不到經驗：指揮官 ${show(cmd)} 級，單位要練到 ${eff+1} 級以上才算。`;
+    if(count&&end&&end<=eff)msg=eff===UNIT_MAX?`這批拿不到經驗：單位起始等級已達 ${UNIT_MAX} 級上限。`:`這批拿不到經驗：指揮官 ${show(cmd)} 級，單位要練到 ${eff+1} 級以上才算。`;
     else if(count&&one){let x=t;for(let l=eff;l<end;l++){if(Math.min(at(x),MAX)-gap>l){msg=`這批可能高估：同時練的話，單位從 ${l} 級升 ${l+1} 級時，指揮官約已 ${show(at(x))} 級，超出容許差距。可拆成幾批再算。`;break}x+=count*l}}
     const line=Math.max(0,one*count+num(r.add)-num(r.sub));
     t+=line;const g=at(t);
-    return{start,end,eff,step:`${eff} → ${eff+1}`,one,line,sum:t,grade:show(g),next:g>=MAX?'-':fmt(need(g)-t),msg};
+    return{start,end,eff,step:eff<UNIT_MAX?`${eff} → ${eff+1}`:'—',one,line,sum:t,grade:show(g),next:g>=MAX?'-':fmt(need(g)-t),msg};
   });
   return{L0,base,has,total:t,g:at(t),rows};
 }
@@ -165,7 +165,7 @@ function compute(s,gap){
 const blank=()=>({count:'1',start:'',end:'',add:'',sub:''});
 const sample=()=>({v:3,tol:'5',lv:'50',exp:'',rows:[{count:'12',start:'1',end:'70',add:'',sub:''},{count:'12',start:'1',end:'85',add:'',sub:''}]});
 let S,prev=null;
-const pct=l=>(l-1)/(MAX-1)*100;
+const pct=l=>(l-1)/(UNIT_MAX-1)*100;
 const box=(c,a,b)=>b>a?`<div class="bar ${c}" style="left:${pct(a)}%;width:${pct(b)-pct(a)}%"></div>`:'';
 
 function build(){
@@ -202,9 +202,9 @@ function draw(){
   const diff=c.total-old.total;
   $('facts').innerHTML=`<div>獲得經驗 <b>${fmt(c.total-c.base)}</b></div><div>累積經驗 <b>${fmt(c.total)}</b></div><div>${diff?`比原版計算機${diff>0?'多':'少'} <b>${fmt(Math.abs(diff))}</b>（原版計算機到 ${show(old.g)} 級）`:'與原版計算機結果相同'}</div>`;
   $('rule').textContent=`指揮官 ${c.L0} 級時，單位從 ${from} 級升 ${from+1} 級開始計算指揮官經驗。`;
-  $('ruler').innerHTML=box('no',1,from)+box('tolz',from,c.L0)+box('can',c.L0,MAX)+
+  $('ruler').innerHTML=box('no',1,from)+box('tolz',from,c.L0)+box('can',c.L0,UNIT_MAX)+
     `<div class="pin" style="left:${pct(c.L0)}%"><span style="transform:translateX(-${pct(c.L0)}%)">指揮官 ${c.L0} 級</span></div>`+
-    [1,20,40,60,80,100,112].map(l=>`<div class="tick" style="left:${pct(l)}%;transform:translateX(-${l===1?0:l===112?100:50}%)">${l}</div>`).join('');
+    [1,20,40,60,80,100,UNIT_MAX].map(l=>`<div class="tick" style="left:${pct(l)}%;transform:translateX(-${l===1?0:l===UNIT_MAX?100:50}%)">${l}</div>`).join('');
   document.querySelectorAll('.row').forEach((el,i)=>{
     const r=c.rows[i];
     el.querySelectorAll('[data-o]').forEach(d=>{const v=r[d.dataset.o];d.textContent=typeof v==='number'?fmt(v):v});
@@ -231,6 +231,13 @@ $('exp0').addEventListener('change',e=>{if(S.exp.trim()!=='')S.exp=String(Math.m
 const bump=d=>{S.tol=$('tol').value=String(clamp(num(S.tol)+d,0,MAX-1));draw()};
 $('tolDown').addEventListener('click',()=>bump(-1));$('tolUp').addEventListener('click',()=>bump(1));
 $('rows').addEventListener('input',e=>{S.rows[e.target.closest('.row').dataset.i][e.target.dataset.k]=e.target.value;draw()});
+$('rows').addEventListener('change',e=>{
+  const {k}=e.target.dataset;
+  if((k==='start'||k==='end')&&num(e.target.value)>UNIT_MAX){
+    S.rows[e.target.closest('.row').dataset.i][k]=e.target.value=String(UNIT_MAX);
+    draw();
+  }
+});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;keep();S.rows.splice(b.closest('.row').dataset.i,1);if(!S.rows.length)S.rows.push(blank());build()});
 $('add').addEventListener('click',()=>{S.rows.push(blank());build();$('start'+(S.rows.length-1)).focus()});
 $('clear').addEventListener('click',()=>{keep();S={...S,exp:'',rows:[blank()]};build()});
