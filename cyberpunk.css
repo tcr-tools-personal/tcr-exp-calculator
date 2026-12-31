@@ -478,7 +478,7 @@ input:hover, select:hover { border-bottom-color: var(--rail); }
   background: #0c151d;
 }
 
-.row dl > div:has([data-o=grade]), .row dl > div:has([data-o=sum]) {
+.row dl > div:has([data-o=sum]) {
   border-top-color: #cb6c9c;
   background: #221725;
 }
@@ -719,12 +719,12 @@ button:not(:disabled):hover, .dl a:hover, .hd a:hover {
 .row dl { gap: 3px; }
 .row dl > div { background: #e5edf7; border-top-color: #8faac7; }
 
-.row dl > div:has([data-o=grade]), .row dl > div:has([data-o=sum]) {
+.row dl > div:has([data-o=sum]) {
   background: #dce9fa;
   border-top-color: #3679bc;
 }
 
-.row [data-o=grade], .row [data-o=sum] { color: #124e96; }
+.row [data-o=sum] { color: #124e96; }
 #exp .now { background: #fce3ee; border-color: #aa4774; color: #762c50; }
 mark { background: #ffdf8e; color: #593704; }
 .how a, footer a { color: #174f96; }
@@ -752,6 +752,8 @@ mark { background: #ffdf8e; color: #593704; }
 
 /* Training batches */
 .commander .row {
+  margin-bottom: 8px;
+  padding: 10px 14px;
   background:
     linear-gradient(45deg, transparent 8px, #93aac3 8px 9px, transparent 9px) bottom left / 15px 15px no-repeat,
     linear-gradient(225deg, transparent 8px, #51759d 8px 9px, transparent 9px) top right / 15px 15px no-repeat,
@@ -767,7 +769,7 @@ mark { background: #ffdf8e; color: #593704; }
 .batch-heading {
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 4px;
 }
 
 .batch-heading h3 {
@@ -787,51 +789,70 @@ mark { background: #ffdf8e; color: #593704; }
 .commander .batch-inputs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px 12px;
+  gap: 8px;
 }
 
-.commander .batch-inputs label { grid-column: auto; }
+.commander .batch-inputs input,
+.commander .batch-adjustments input {
+  height: 36px;
+  margin-top: 2px;
+}
 
 .batch-adjustments {
-  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  padding-top: 10px;
-  border-top: 1px solid #d2ddea;
+  gap: 8px;
+  margin-top: 8px;
 }
 
-.batch-adjustments label { color: #425774; }
+.batch-adjustments label { color: #425774; font-size: 13px; }
 
 .commander .row .batch-results {
   grid-template-columns: 1.2fr 1fr 1fr;
-  gap: 10px;
-  margin-top: 15px;
-  padding: 11px 13px;
-  border-block: 1px solid #4e76a1;
-  background:
-    linear-gradient(90deg, #65b7ef22 1px, transparent 1px) 0 0 / 22px 22px,
-    linear-gradient(#65b7ef17 1px, transparent 1px) 0 0 / 22px 22px,
-    #112a49;
+  gap: 6px;
+  margin-top: 8px;
 }
 
-.commander .batch-results > div,
-.commander .batch-results > div:has([data-o=grade]) {
+.commander .batch-results > div {
+  display: grid;
+  align-content: center;
   min-height: 0;
-  padding: 4px 9px;
-  border: 0;
-  border-left: 1px solid #6384a6;
-  background: transparent;
+  padding: 6px 10px;
+  border: 1px solid #a5bdd8;
+  border-top: 3px solid #567fae;
+  background: #e8f0fa;
 }
 
-.commander .batch-results dt { color: #c8dbed; }
+.commander .batch-results dt {
+  color: #294969;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .commander .batch-results dd {
-  color: #fff;
-  font-size: clamp(21px, 3vw, 28px);
-  overflow-wrap: anywhere;
+  margin: 3px 0 0;
+  color: #173b65;
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.15;
+  overflow-wrap: break-word;
 }
 
-.commander .batch-results [data-o=grade] { color: #ff92c2; }
+.commander .batch-results .batch-level {
+  border-color: #315d8e;
+  border-top-color: #7ebdeb;
+  background: #112a49;
+}
+
+.commander .batch-level dt,
+.commander .batch-level dd { color: #f1f7ff; }
+.commander .batch-level dd { font-size: clamp(28px, 4.2vw, 40px); }
+.batch-level-from { color: #bed7f1; font-size: 0.75em; }
+.batch-level strong { color: #ff9cc8; }
+.batch-unit {
+  font: 700 13px "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  white-space: nowrap;
+}
+
 .commander .row .msg:not(:empty) {
   margin-top: 8px;
   padding: 7px 10px;
@@ -841,7 +862,7 @@ mark { background: #ffdf8e; color: #593704; }
 }
 
 .batch-details {
-  margin-top: 9px;
+  margin-top: 6px;
   border-top: 1px solid #ced9e6;
 }
 
@@ -849,7 +870,7 @@ mark { background: #ffdf8e; color: #593704; }
   display: flex;
   align-items: center;
   width: fit-content;
-  min-height: 44px;
+  min-height: 36px;
   gap: 10px;
   padding: 0 8px;
   color: #164d85;
@@ -908,10 +929,16 @@ mark { background: #ffdf8e; color: #593704; }
 }
 
 @media (max-width: 600px) {
-  .commander .batch-inputs { column-gap: 7px; }
   .commander .batch-inputs input { padding-inline: 7px; }
-  .batch-adjustments { gap: 7px; }
   .commander .row .batch-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .commander .batch-results > div:first-child { grid-column: 1 / -1; }
+  .commander .batch-results .batch-level {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 8px;
+  }
+  .commander .batch-level dd { margin: 0; }
   .commander .batch-breakdown dt { overflow-wrap: anywhere; }
 }

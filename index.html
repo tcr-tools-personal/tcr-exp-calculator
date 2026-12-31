@@ -128,7 +128,6 @@ footer{color:var(--dim);font-size:13px;padding-top:0!important}a{color:inherit}
 {
 const MAX=112,UNIT_MAX=120,KEY='tc-exp-v1',$=i=>document.getElementById(i);
 const F=[['count','單位數量'],['start','起始等級'],['end','結束等級'],['add','額外加經驗'],['sub','扣除經驗']];
-const highlights=[['grade','練完後的指揮官等級'],['line','本批經驗'],['next','距離升級']];
 const breakdown=[['step','從哪一級起算'],['one','每隻經驗'],['sum','累積經驗']];
 const renderStats=stats=>stats.map(([key,label])=>`<div><dt>${label}</dt><dd data-o="${key}"></dd></div>`).join('');
 const renderInputs=(fields,index)=>fields.map(([key,label])=>
@@ -140,6 +139,7 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,Math.floor(n)));
 const unitExp=(a,b)=>b<=a?0:tri(b-1)-tri(a-1);
 const grade=t=>{for(let l=1;l<=MAX;l++)if(t<=need(l))return l;return MAX+1};
 const show=g=>g>MAX?'超過 112':String(g);
+const batchLevel=g=>g>MAX?`${MAX}+`:String(g);
 
 // gap：起算那一段的出發等級可低於指揮官幾級，0 與原版計算機相同
 function compute(s,gap){
@@ -156,8 +156,13 @@ function compute(s,gap){
     if(count&&end&&end<=eff)msg=eff===UNIT_MAX?`這批拿不到經驗：單位起始等級已達 ${UNIT_MAX} 級上限。`:`這批拿不到經驗：指揮官 ${show(cmd)} 級，單位要練到 ${eff+1} 級以上才算。`;
     else if(count&&one){let x=t;for(let l=eff;l<end;l++){if(Math.min(at(x),MAX)-gap>l){msg=`這批可能高估：同時練的話，單位從 ${l} 級升 ${l+1} 級時，指揮官約已 ${show(at(x))} 級，超出容許差距。可拆成幾批再算。`;break}x+=count*l}}
     const line=Math.max(0,one*count+num(r.add)-num(r.sub));
-    t+=line;const g=at(t);
-    return{start,end,eff,step:eff<UNIT_MAX?`${eff} → ${eff+1}`:'—',one,line,sum:t,grade:show(g),next:g>=MAX?'-':fmt(need(g)-t),msg};
+    t+=line;const g=at(t),capped=g>=MAX;
+    return{
+      start,end,eff,step:eff<UNIT_MAX?`${eff} → ${eff+1}`:'—',one,sum:t,msg,
+      before:batchLevel(cmd),after:batchLevel(g),gain:Math.round(line)>0?`+${fmt(line)}`:'0',
+      nextLabel:capped?'下一級':`升到 ${g+1} 級還差`,
+      next:capped?'已達上限':fmt(need(g)-t),nextUnit:capped?'':'經驗'
+    };
   });
   return{L0,base,has,total:t,g:at(t),rows};
 }
@@ -178,10 +183,23 @@ function build(){
       </div>
       <div class="batch-inputs">
         ${renderInputs(F.slice(0,3),i)}
-        <div class="batch-adjustments">${renderInputs(F.slice(3),i)}</div>
       </div>
-      <dl class="batch-results">${renderStats(highlights)}</dl>
+      <dl class="batch-results">
+        <div class="batch-level">
+          <dt>指揮官等級</dt>
+          <dd><span class="batch-level-from"><span data-o="before"></span> →</span> <strong data-o="after"></strong> <span class="batch-unit">級</span></dd>
+        </div>
+        <div>
+          <dt>本批獲得經驗</dt>
+          <dd data-o="gain"></dd>
+        </div>
+        <div>
+          <dt data-o="nextLabel"></dt>
+          <dd><span data-o="next"></span> <span class="batch-unit" data-o="nextUnit"></span></dd>
+        </div>
+      </dl>
       <p class="msg"></p>
+      <div class="batch-adjustments">${renderInputs(F.slice(3),i)}</div>
       <details class="batch-details">
         <summary>計算明細</summary>
         <dl class="batch-breakdown">${renderStats(breakdown)}</dl>
