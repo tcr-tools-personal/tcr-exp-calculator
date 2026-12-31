@@ -137,7 +137,7 @@ const F=[
 const breakdown=[['step','從哪一級起算'],['one','每隻經驗'],['sum','累積經驗']];
 const renderStats=stats=>stats.map(([key,label])=>`<div><dt>${label}</dt><dd data-o="${key}"></dd></div>`).join('');
 const renderInputs=index=>F.map(([key,label,name])=>
-  `<label title="${name}">${label}<input id="${key}${index}" data-k="${key}" aria-label="${name}" inputmode="numeric" autocomplete="off"></label>`
+  `<label title="${name}"><span>${label}</span><input id="${key}${index}" data-k="${key}" aria-label="${name}" inputmode="numeric" autocomplete="off"></label>`
 ).join('');
 const need=l=>6*l*l, tri=n=>n*(n+1)/2, fmt=n=>Math.round(n).toLocaleString('zh-TW');
 const num=v=>{const n=Number(String(v??'').replace(/[,，\s]/g,''));return Number.isFinite(n)?n:0};

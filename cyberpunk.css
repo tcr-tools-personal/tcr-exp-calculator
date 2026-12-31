@@ -753,7 +753,7 @@ mark { background: #ffdf8e; color: #593704; }
 /* Training batches */
 .commander .row {
   margin-bottom: 8px;
-  padding: 10px 14px;
+  padding: 10px clamp(6px, calc(5vw - 10px), 14px);
   background:
     linear-gradient(45deg, transparent 8px, #93aac3 8px 9px, transparent 9px) bottom left / 15px 15px no-repeat,
     linear-gradient(225deg, transparent 8px, #51759d 8px 9px, transparent 9px) top right / 15px 15px no-repeat,
@@ -788,15 +788,17 @@ mark { background: #ffdf8e; color: #593704; }
 
 .commander .batch-inputs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 5rem));
-  gap: clamp(4px, 1vw, 8px);
+  grid-template-columns: repeat(3, minmax(0, 2fr)) repeat(2, minmax(0, 1fr));
+  gap: clamp(3px, 1vw, 8px);
 }
 
 .commander .batch-inputs label {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
   min-width: 0;
   font-size: 13px;
+  line-height: 20px;
   white-space: nowrap;
 }
 
@@ -806,6 +808,14 @@ mark { background: #ffdf8e; color: #593704; }
   margin-top: 2px;
   padding-inline: 6px;
   font: 600 16px Arial, sans-serif;
+}
+
+.commander .batch-inputs label:nth-child(n+4) span {
+  font-size: clamp(9px, calc(100cqi / 3.1), 13px);
+}
+
+.commander .batch-inputs label:nth-child(n+4) input {
+  font-size: clamp(9px, calc((100cqi - 8px) / 2.85), 16px);
 }
 
 .commander .row .batch-results {
@@ -930,8 +940,9 @@ mark { background: #ffdf8e; color: #593704; }
 }
 
 @media (max-width: 600px) {
-  .commander .row { padding-inline: 10px; }
+  .commander .training-batches { padding-inline: clamp(8px, calc(20vw - 56px), 16px); }
   .commander .batch-inputs input { padding-inline: 2px; }
+  .commander .batch-inputs label:nth-child(n+4) input { padding-inline: 1px; }
   .commander .row .batch-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .commander .batch-results .batch-level {
     display: flex;
@@ -943,11 +954,4 @@ mark { background: #ffdf8e; color: #593704; }
   }
   .commander .batch-level dd { margin: 0; }
   .commander .batch-breakdown dt { overflow-wrap: anywhere; }
-}
-
-@media (max-width: 360px) {
-  .commander .training-batches { padding-inline: 8px; }
-  .commander .row { padding-inline: 6px; }
-  .commander .batch-inputs { gap: 3px; }
-  .commander .batch-inputs input { padding-inline: 1px; }
 }
