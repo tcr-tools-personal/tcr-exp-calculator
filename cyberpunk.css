@@ -793,12 +793,15 @@ mark { background: #ffdf8e; color: #593704; }
 }
 
 .commander .batch-inputs label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   font-size: 13px;
   white-space: nowrap;
 }
 
 .commander .batch-inputs input {
+  display: block;
   height: 36px;
   margin-top: 2px;
   padding-inline: 6px;
