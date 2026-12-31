@@ -93,7 +93,7 @@ footer{color:var(--dim);font-size:13px;padding-top:0!important}a{color:inherit}
   <div class="ruler" id="ruler" aria-hidden="true"></div>
 </header>
 <main>
-  <section class="band">
+  <section class="band training-batches">
     <div class="bar-h"><h2>練兵批次</h2>
       <button type="button" id="undo" disabled>復原</button><button type="button" id="clear">全部清除</button><button type="button" id="add">新增一批</button></div>
     <div id="rows"></div>
@@ -127,11 +127,17 @@ footer{color:var(--dim);font-size:13px;padding-top:0!important}a{color:inherit}
 <script>
 {
 const MAX=112,UNIT_MAX=120,KEY='tc-exp-v1',$=i=>document.getElementById(i);
-const F=[['count','單位數量'],['start','起始等級'],['end','結束等級'],['add','額外加經驗'],['sub','扣除經驗']];
+const F=[
+  ['count','數量','單位數量'],
+  ['start','起始','起始等級'],
+  ['end','結束','結束等級'],
+  ['add','加經驗','額外加經驗'],
+  ['sub','扣經驗','扣除經驗']
+];
 const breakdown=[['step','從哪一級起算'],['one','每隻經驗'],['sum','累積經驗']];
 const renderStats=stats=>stats.map(([key,label])=>`<div><dt>${label}</dt><dd data-o="${key}"></dd></div>`).join('');
-const renderInputs=(fields,index)=>fields.map(([key,label])=>
-  `<label>${label}<input id="${key}${index}" data-k="${key}" inputmode="numeric" autocomplete="off"></label>`
+const renderInputs=index=>F.map(([key,label,name])=>
+  `<label title="${name}">${label}<input id="${key}${index}" data-k="${key}" aria-label="${name}" inputmode="numeric" autocomplete="off"></label>`
 ).join('');
 const need=l=>6*l*l, tri=n=>n*(n+1)/2, fmt=n=>Math.round(n).toLocaleString('zh-TW');
 const num=v=>{const n=Number(String(v??'').replace(/[,，\s]/g,''));return Number.isFinite(n)?n:0};
@@ -182,7 +188,7 @@ function build(){
         <button type="button" data-del aria-label="刪除第 ${i+1} 批">刪除</button>
       </div>
       <div class="batch-inputs">
-        ${renderInputs(F.slice(0,3),i)}
+        ${renderInputs(i)}
       </div>
       <dl class="batch-results">
         <div class="batch-level">
@@ -199,7 +205,6 @@ function build(){
         </div>
       </dl>
       <p class="msg"></p>
-      <div class="batch-adjustments">${renderInputs(F.slice(3),i)}</div>
       <details class="batch-details">
         <summary>計算明細</summary>
         <dl class="batch-breakdown">${renderStats(breakdown)}</dl>

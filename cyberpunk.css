@@ -788,24 +788,22 @@ mark { background: #ffdf8e; color: #593704; }
 
 .commander .batch-inputs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 5rem));
+  gap: clamp(4px, 1vw, 8px);
 }
 
-.commander .batch-inputs input,
-.commander .batch-adjustments input {
+.commander .batch-inputs label {
+  min-width: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.commander .batch-inputs input {
   height: 36px;
   margin-top: 2px;
+  padding-inline: 6px;
+  font: 600 16px Arial, sans-serif;
 }
-
-.batch-adjustments {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.batch-adjustments label { color: #425774; font-size: 13px; }
 
 .commander .row .batch-results {
   grid-template-columns: 1.2fr 1fr 1fr;
@@ -929,7 +927,8 @@ mark { background: #ffdf8e; color: #593704; }
 }
 
 @media (max-width: 600px) {
-  .commander .batch-inputs input { padding-inline: 7px; }
+  .commander .row { padding-inline: 10px; }
+  .commander .batch-inputs input { padding-inline: 2px; }
   .commander .row .batch-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .commander .batch-results .batch-level {
     display: flex;
@@ -941,4 +940,11 @@ mark { background: #ffdf8e; color: #593704; }
   }
   .commander .batch-level dd { margin: 0; }
   .commander .batch-breakdown dt { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 360px) {
+  .commander .training-batches { padding-inline: 8px; }
+  .commander .row { padding-inline: 6px; }
+  .commander .batch-inputs { gap: 3px; }
+  .commander .batch-inputs input { padding-inline: 1px; }
 }
